@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liverpool FC Fan Hub | พัฒนาโดย คุณราเชลนา</title>
+  <style>
+    /* =========================================
+       1. ตัวแปรสีและธีมหลัก (แก้ไขโทนสีได้ตรงนี้)
+       ========================================= */
+    :root {
+      --lfc-red: #C8102E;        /* สีแดงลิเวอร์พูลหลัก */
+      --lfc-red-dark: #9B0A22;   /* สีแดงเข้มสำหรับปุ่ม/หัวข้อ */
+      --lfc-gold: #F6EB61;       /* สีทอง/เหลืองเน้นจุดสำคัญ */
+      --lfc-teal: #00B2A9;       /* สีเขียวอมฟ้าเสริม */
+      --bg-light: #F8F9FA;       /* สีพื้นหลังสว่าง อ่านสบายตา */
+      --text-dark: #1A1D20;      /* สีตัวอักษรหลัก */
+      --text-muted: #5C636A;     /* สีตัวอักษรรอง */
+      --card-bg: #FFFFFF;        /* สีพื้นหลังการ์ด */
+      --border-soft: #E5E7EB;    /* สีเส้นขอบบางๆ */
+      --radius: 12px;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    /* =========================================
+       2. การตั้งค่าพื้นฐานและ UX/UI
+       ========================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth; /* เลื่อนหน้าจออย่างนุ่มนวลเมื่อกดเมนู */
+    }
+
+    body {
+      font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =========================================
+       3. แถบเมนูนำทาง (Sticky Navigation)
+       ========================================= */
+    header.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--lfc-red);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+    }
+
+    .brand span {
+      color: var(--lfc-gold);
+    }
+
+    nav.menu {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    nav.menu a {
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.95rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+    }
+
+    nav.menu a:hover {
+      background-color: var(--lfc-red-dark);
+      color: var(--lfc-gold);
+    }
+
+    /* =========================================
+       4. ส่วนหัวต้อนรับ (Hero Banner)
+       ========================================= */
+    .hero {
+      background: linear-gradient(135deg, var(--lfc-red-dark) 0%, var(--lfc-red) 65%, #E01E37 100%);
+      color: #FFFFFF;
+      padding: 56px 20px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 24px;
+      font-size: 1.05rem;
+      opacity: 0.95;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background-color: var(--lfc-gold);
+      color: var(--text-dark);
+      font-weight: 700;
+      text-decoration: none;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    /* =========================================
+       5. โครงสร้างเนื้อหาและการ์ด
+       ========================================= */
+    section {
+      padding: 48px 0;
+    }
+
+    .section-title {
+      font-size: 1.6rem;
+      color: var(--lfc-red-dark);
+      border-left: 5px solid var(--lfc-red);
+      padding-left: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    /* กล่องอ่านเพิ่มเติม (Expandable Link / Drawer) */
+    .more-content {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-soft);
+      color: var(--text-dark);
+    }
+
+    .more-content.open {
+      display: block;
+    }
+
+    .read-more-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--lfc-red);
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 0.95rem;
+    }
+
+    .read-more-link:hover {
+      color: var(--lfc-red-dark);
+    }
+
+    /* =========================================
+       6. ตารางรายชื่อผู้เล่นและทำเนียบแชมป์
+       ========================================= */
+    .table-wrap {
+      overflow-x: auto; /* รองรับการเลื่อนดูบนมือถือ */
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 0.95rem;
+    }
+
+    th {
+      background-color: var(--lfc-red);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    tr:hover td {
+      background-color: #FFF5F6;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background-color: #FEE2E2;
+      color: var(--lfc-red-dark);
+    }
+
+    /* =========================================
+       7. ส่วนติดต่อผู้พัฒนาและท้ายเว็บ
+       ========================================= */
+    .contact-box {
+      background: linear-gradient(135deg, #FFF5F6, #FFFFFF);
+      border: 2px solid var(--lfc-red);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .line-id {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--lfc-red-dark);
+      background-color: var(--lfc-gold);
+      padding: 6px 14px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-top: 6px;
+    }
+
+    footer {
+      background-color: #1A1D20;
+      color: #D1D5DB;
+      text-align: center;
+      padding: 24px 20px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- แถบเมนูนำทาง -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">LIVERPOOL <span>FC</span></a>
+      <nav class="menu" aria-label="เมนูหลัก">
+        <a href="#history">ประวัติการก่อตั้ง</a>
+        <a href="#squad">รายชื่อผู้เล่น</a>
+        <a href="#honours">ผลงานและแชมป์</a>
+        <a href="#contact">ติดต่อผู้พัฒนา</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ส่วนหัวต้อนรับ -->
+  <section id="top" class="hero">
+    <div class="container">
+      <h1>สโมสรฟุตบอลลิเวอร์พูล (Liverpool FC)</h1>
+      <p>ศูนย์รวมข้อมูลประวัติศาสตร์ รายชื่อผู้เล่นฤดูกาล 2026–27 และความสำเร็จของทัพ "หงส์แดง" แห่งแอนฟีลด์</p>
+      <a href="#squad" class="btn-primary">ดูรายชื่อผู้เล่น</a>
+    </div>
+  </section>
+
+  <!-- 1. ประวัติการก่อตั้งทีม -->
+  <section id="history">
+    <div class="container">
+      <h2 class="section-title">ประวัติการก่อตั้งทีม</h2>
+      <div class="card">
+        <p>
+          สโมสรฟุตบอลลิเวอร์พูลก่อตั้งขึ้นเมื่อปี <strong>ค.ศ. 1892</strong> โดย <strong>จอห์น โฮลดิ้ง (John Houlding)</strong>
+          หลังจากเกิดความขัดแย้งเรื่องค่าเช่าสนามแอนฟีลด์กับสโมสรเอฟเวอร์ตัน ทำให้สนามแอนฟีลด์กลายเป็นรังเหย้าของลิเวอร์พูลมาจนถึงปัจจุบัน
+        </p>
+        <button class="read-more-link" onclick="toggleMore('history-more', this)">
+          คลิกอ่านเพิ่มเติมเกี่ยวกับยุคทองและผู้จัดการทีม →
+        </button>
+        <div id="history-more" class="more-content">
+          <p>
+            ทีมเริ่มต้นจากการคว้าแชมป์ดิวิชัน 2 ในปี 1893–94 และคว้าแชมป์ลีกสูงสุดสมัยแรกได้ในปี 1900–01
+            ต่อมาในยุคของ <strong>บิล แชงคลีย์</strong>, <strong>บ็อบ เพสลีย์</strong>, <strong>เคนนี ดัลกลิช</strong>,
+            <strong>ราฟาเอล เบนิเตซ</strong>, <strong>เยอร์เกน คล็อปป์</strong> และ <strong>อาร์เนอ สล็อต</strong>
+            ลิเวอร์พูลได้สร้างเกียรติประวัติอันยิ่งใหญ่ทั้งในอังกฤษและยุโรป โดยมีกุนซือคนปัจจุบันคือ <strong>อันโดนี อิราโอลา</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. รายชื่อผู้เล่น -->
+  <section id="squad">
+    <div class="container">
+      <h2 class="section-title">รายชื่อผู้เล่นชุดใหญ่ (ฤดูกาล 2026–27)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>หมายเลข</th>
+              <th>ชื่อผู้เล่น</th>
+              <th>ตำแหน่ง</th>
+              <th>สัญชาติ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#1</td>
+              <td>อลิสซง เบ็คเกอร์ (รองกัปตัน)</td>
+              <td><span class="badge">ผู้รักษาประตู</span></td>
+              <td>บราซิล</td>
+            </tr>
+            <tr>
+              <td>#25</td>
+              <td>จอร์จี มามาร์ดาชวิลี</td>
+              <td><span class="badge">ผู้รักษาประตู</span></td>
+              <td>จอร์เจีย</td>
+            </tr>
+            <tr>
+              <td>#4</td>
+              <td>เฟอร์จิล ฟาน ไดค์ (กัปตันทีม)</td>
+              <td><span class="badge">กองหลัง</span></td>
+              <td>เนเธอร์แลนด์</td>
+            </tr>
+            <tr>
+              <td>#2</td>
+              <td>โจ โกเมซ (รองกัปตัน)</td>
+              <td><span class="badge">กองหลัง</span></td>
+              <td>อังกฤษ</td>
+            </tr>
+            <tr>
+              <td>#6</td>
+              <td>มิลอส เคอร์เคซ</td>
+              <td><span class="badge">กองหลัง</span></td>
+              <td>ฮังการี</td>
+            </tr>
+            <tr>
+              <td>#12</td>
+              <td>คอเนอร์ แบรดลีย์</td>
+              <td><span class="badge">กองหลัง</span></td>
+              <td>ไอร์แลนด์เหนือ</td>
+            </tr>
+            <tr>
+              <td>#30</td>
+              <td>เจเรมี ฟริมปง</td>
+              <td><span class="badge">กองหลัง</span></td>
+              <td>เนเธอร์แลนด์</td>
+            </tr>
+            <tr>
+              <td>#8</td>
+              <td>โดมินิก โซโบซไล (รองกัปตัน)</td>
+              <td><span class="badge">กองกลาง</span></td>
+              <td>ฮังการี</td>
+            </tr>
+            <tr>
+              <td>#10</td>
+              <td>อเล็กซิส แม็ค อัลลิสเตอร์</td>
+              <td><span class="badge">กองกลาง</span></td>
+              <td>อาร์เจนตินา</td>
+            </tr>
+            <tr>
+              <td>#7</td>
+              <td>ฟลอเรียน เวียร์ตซ์</td>
+              <td><span class="badge">กองกลาง</span></td>
+              <td>เยอรมนี</td>
+            </tr>
+            <tr>
+              <td>#38</td>
+              <td>ไรอัน กราเวนแบร์ช</td>
+              <td><span class="badge">กองกลาง</span></td>
+              <td>เนเธอร์แลนด์</td>
+            </tr>
+            <tr>
+              <td>#3</td>
+              <td>วาตารุ เอ็นโดะ</td>
+              <td><span class="badge">กองกลาง</span></td>
+              <td>ญี่ปุ่น</td>
+            </tr>
+            <tr>
+              <td>#9</td>
+              <td>อเล็กซานเดอร์ อิซัค</td>
+              <td><span class="badge">กองหน้า</span></td>
+              <td>สวีเดน</td>
+            </tr>
+            <tr>
+              <td>#18</td>
+              <td>โคดี กัคโป</td>
+              <td><span class="badge">กองหน้า</span></td>
+              <td>เนเธอร์แลนด์</td>
+            </tr>
+            <tr>
+              <td>#22</td>
+              <td>อูโก เอกิติเก</td>
+              <td><span class="badge">กองหน้า</span></td>
+              <td>ฝรั่งเศส</td>
+            </tr>
+            <tr>
+              <td>#14</td>
+              <td>เฟเดริโก เคียซา</td>
+              <td><span class="badge">กองหน้า</span></td>
+              <td>อิตาลี</td>
+            </tr>
+            <tr>
+              <td>#29</td>
+              <td>แบรดลีย์ บาร์โกลา</td>
+              <td><span class="badge">กองหน้า</span></td>
+              <td>ฝรั่งเศส</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <p>ต้องการดูข้อมูลผู้เล่นดาวรุ่งและผู้เล่นที่ปล่อยยืมตัวเพิ่มเติมหรือไม่?</p>
+        <button class="read-more-link" onclick="toggleMore('squad-more', this)">
+          คลิกอ่านเพิ่มเติมรายชื่อดาวรุ่งและผู้เล่นปล่อยยืม →
+        </button>
+        <div id="squad-more" class="more-content">
+          <p>
+            <strong>ดาวรุ่งที่น่าจับตา:</strong> เทรย์ ไนโอนี (#42), เจมส์ แม็คคอนเนลล์ (#53), ลูอิส คูมาส (#67), ริโอ เอ็นกูโมฮา (#73), เจย์เดน แดนส์ (#76)<br />
+            <strong>ผู้เล่นปล่อยยืมตัว:</strong> ฮาร์วีย์ เอลเลียตต์ (#19), คาลวิน แรมซีย์ (#47), อาร์มิน เปชซี (#41)
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ผลงานตั้งแต่อดีตจนถึงปัจจุบัน -->
+  <section id="honours">
+    <div class="container">
+      <h2 class="section-title">ผลงานตั้งแต่อดีตจนถึงปัจจุบัน</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>รายการแข่งขัน</th>
+              <th>จำนวนแชมป์</th>
+              <th>ปีที่ได้แชมป์ / รายละเอียดสำคัญ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>แชมป์ลีกสูงสุดอังกฤษ (First Division / Premier League)</td>
+              <td><strong>20 สมัย</strong></td>
+              <td>1900–01 ถึง 1989–90 (18 สมัย), 2019–20, ล่าสุด 2024–25</td>
+            </tr>
+            <tr>
+              <td>ยูโรเปียน คัพ / ยูฟ่า แชมเปียนส์ ลีก</td>
+              <td><strong>6 สมัย</strong></td>
+              <td>1977, 1978, 1981, 1984, 2005, 2019</td>
+            </tr>
+            <tr>
+              <td>เอฟเอ คัพ (FA Cup)</td>
+              <td><strong>8 สมัย</strong></td>
+              <td>1965, 1974, 1986, 1989, 1992, 2001, 2006, 2022</td>
+            </tr>
+            <tr>
+              <td>ลีก คัพ / คาราบาว คัพ (EFL Cup)</td>
+              <td><strong>10 สมัย</strong></td>
+              <td>1981, 1982, 1983, 1984, 1995, 2001, 2003, 2012, 2022, 2024</td>
+            </tr>
+            <tr>
+              <td>ยูฟ่า คัพ / ยูฟ่า ยูโรปา ลีก</td>
+              <td><strong>3 สมัย</strong></td>
+              <td>1973, 1976, 2001</td>
+            </tr>
+            <tr>
+              <td>ยูฟ่า ซูเปอร์ คัพ</td>
+              <td><strong>4 สมัย</strong></td>
+              <td>1977, 2001, 2005, 2019</td>
+            </tr>
+            <tr>
+              <td>ฟีฟ่า คลับ เวิลด์ คัพ</td>
+              <td><strong>1 สมัย</strong></td>
+              <td>2019</td>
+            </tr>
+            <tr>
+              <td>เอฟเอ คอมมิวนิตี ชิลด์</td>
+              <td><strong>16 สมัย</strong></td>
+              <td>รวมแชมป์ร่วมและแชมป์เดี่ยว (ล่าสุด 2022)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <p><strong>สถานะปัจจุบัน:</strong> ลิเวอร์พูลมีถ้วยแชมป์เมเจอร์ของทีมชายรวม 52 รายการ และกำลังแข่งขันในฤดูกาล 2026–27 ทั้งพรีเมียร์ลีก, เอฟเอ คัพ, อีเอฟแอล คัพ และยูฟ่า แชมเปียนส์ ลีก</p>
+        <button class="read-more-link" onclick="toggleMore('honours-more', this)">
+          คลิกอ่านเพิ่มเติมสรุปผลงานช่วงหลัง →
+        </button>
+        <div id="honours-more" class="more-content">
+          <p>
+            หลังจากคว้าแชมป์พรีเมียร์ลีกสมัยที่ 20 ในฤดูกาล 2024–25 และจบอันดับ 5 ในฤดูกาล 2025–26
+            สโมสรได้แต่งตั้ง อันโดนี อิราโอลา เข้ามาคุมทัพสำหรับฤดูกาล 2026–27 เพื่อสานต่อความสำเร็จของสโมสร
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ติดต่อผู้พัฒนาเว็บ -->
+  <section id="contact">
+    <div class="container">
+      <h2 class="section-title">ติดต่อผู้พัฒนาเว็บไซต์</h2>
+      <div class="contact-box">
+        <div>
+          <h3>ผู้พัฒนาเว็บ: คุณราเชลนา</h3>
+          <p>หากต้องการปรับปรุงดีไซน์ เพิ่มหน้าข่าวสาร หรือแก้ไขโค้ด HTML / CSS สามารถติดต่อได้โดยตรง</p>
+          <div class="line-id">Line ID: 0882677236</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>Liverpool FC Fan Website · พัฒนาโดย คุณราเชล นามี · Line ID: 0882677236</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMore(id, buttonEl) {
+      const box = document.getElementById(id);
+      const isOpen = box.classList.toggle("open");
+      buttonEl.textContent = isOpen
+        ? "ซ่อนรายละเอียดเพิ่มเติม ↑"
+        : "คลิกอ่านเพิ่มเติม →";
+    }
+  </script>
+</body>
+</html>
